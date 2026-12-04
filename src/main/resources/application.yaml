@@ -5,7 +5,7 @@ spring:
     application:
         name: TaskFlow API
     datasource:
-        url: ${TASKFLOW_DB_URL:"${TASKFLOW_DB_URL:jdbc:mysql://localhost:3306/taskflowdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}"}
+        url: "${TASKFLOW_DB_URL:jdbc:mysql://localhost:3306/taskflowdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}"
         driver-class-name: com.mysql.cj.jdbc.Driver
         username: ${TASKFLOW_DB_USER:root}
         password: ${TASKFLOW_DB_PASSWORD}
@@ -29,3 +29,7 @@ taskflow:
         jwt:
             secret: ${TASKFLOW_JWT_SECRET}
             expiration-ms: ${TASKFLOW_JWT_EXPIRATION_MS:28800000}
+        cors:
+            allowed-origins:
+                - "http://localhost:3000"
+                - "http://localhost:5173"

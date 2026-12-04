@@ -15,11 +15,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -46,6 +48,35 @@ class ApiApplicationTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Test
+    void configuredOriginsCanPreflightWithoutJwt() throws Exception {
+        for (String origin : new String[]{"http://localhost:3000", "http://localhost:5173"}) {
+            mvc.perform(options("/api/v1/tasks")
+                            .header(HttpHeaders.ORIGIN, origin)
+                            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization, Content-Type"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin))
+                    .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_MAX_AGE, "3600"));
+        }
+    }
+
+    @Test
+    void unlistedOriginCannotPreflight() throws Exception {
+        mvc.perform(options("/api/v1/tasks")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:4000")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+    }
+
+    @Test
+    void allowedOriginReceivesExposedHeadersAndStillNeedsJwt() throws Exception {
+        mvc.perform(get("/api/v1/tasks").header(HttpHeaders.ORIGIN, "http://localhost:3000"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Authorization, Location"));
+    }
 
     @Test
     void loginReturnsSignedJwtAndGrantsAccessToResources() throws Exception {

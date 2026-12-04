@@ -14,6 +14,7 @@ API REST de gestión de tareas y categorías, con estadísticas y autenticación
 | 3.2 | Documentación con Swagger y OpenAPI 3 | [Configuración de Swagger](src/main/java/com/taskflow/api/config/SwaggerConfig.java). |
 | 4.1 | Manejo global de excepciones y validaciones | [Manejador global](src/main/java/com/taskflow/api/exception/GlobalExceptionHandler.java) y [DTOs con validación](src/main/java/com/taskflow/api/dto). |
 | 5.1 | Spring Security y JWT | [Configuración de seguridad](src/main/java/com/taskflow/api/config/SecurityConfig.java), [registro e inicio de sesión](src/main/java/com/taskflow/api/controller/AuthController.java) y [provisión y validación de JWT](src/main/java/com/taskflow/api/security). |
+| 5.2 | Políticas CORS para clientes externos | [Orígenes permitidos](src/main/resources/application.yaml) y [filtro CORS global](src/main/java/com/taskflow/api/config/SecurityConfig.java). |
 
 ## Ejecución local
 
@@ -29,3 +30,15 @@ Usa Java 17 y una instancia de MySQL. Crea una base de datos y configura estas v
 Ejecuta `./mvnw spring-boot:run`. Con la aplicación en ejecución, abre [Swagger UI](http://localhost:8081/swagger-ui/index.html) o consulta el [documento OpenAPI](http://localhost:8081/v3/api-docs).
 
 Para ejecutar las pruebas, usa `./mvnw test`.
+
+
+## CORS
+
+La API permite solicitudes de navegador desde `http://localhost:3000` y `http://localhost:5173`. Ajusta `taskflow.security.cors.allowed-origins` para tus clientes. Las solicitudes preflight de orígenes permitidos se procesan antes de JWT. Las rutas protegidas siguen requiriendo un token en la solicitud efectiva.
+
+```bash
+curl -i -X OPTIONS http://localhost:8081/api/v1/tasks \
+  -H 'Origin: http://localhost:3000' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: Authorization, Content-Type'
+```

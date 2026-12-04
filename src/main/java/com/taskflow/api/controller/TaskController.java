@@ -6,6 +6,8 @@ import java.util.List;
 import com.taskflow.api.dto.TaskRequestDTO;
 import com.taskflow.api.dto.TaskResponseDTO;
 import com.taskflow.api.service.TaskService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,10 +30,14 @@ public class TaskController {
         this.taskService = taskService;
     }
 
+    @Operation(summary = "Listar y buscar tareas")
     @GetMapping
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks(
+            @Parameter(description = "Filtra por estado de finalización")
             @RequestParam(required = false) Boolean completed,
+            @Parameter(description = "Texto a buscar en el título", example = "informe")
             @RequestParam(required = false) String search,
+            @Parameter(description = "Texto a buscar en el título cuando search está vacío o ausente")
             @RequestParam(required = false) String title) {
         String filter = search == null || search.isBlank() ? title : search;
         return ResponseEntity.ok(taskService.getAllTasks(completed, filter));
@@ -43,6 +49,7 @@ public class TaskController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @Operation(summary = "Crear una tarea")
     @PostMapping
     public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO request) {
         TaskResponseDTO created = taskService.createTask(request);

@@ -1,3 +1,10 @@
+server:
+    port: 8081
 spring:
     application:
         name: TaskFlow API
+taskflow:
+    environment: Desarrollo Local
+    max-tasks: 50
+    stats:
+        enabled: true

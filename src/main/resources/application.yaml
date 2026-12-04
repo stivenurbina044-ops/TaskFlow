@@ -25,10 +25,7 @@ taskflow:
     environment: Desarrollo Local (MySQL)
     max-tasks: 100
     enabled: true
-springdoc:
-    api-docs:
-        path: /v3/api-docs
-    swagger-ui:
-        path: /swagger-ui.html
-        tags-sorter: alpha
-        operations-sorter: alpha
+    security:
+        jwt:
+            secret: ${TASKFLOW_JWT_SECRET}
+            expiration-ms: ${TASKFLOW_JWT_EXPIRATION_MS:28800000}

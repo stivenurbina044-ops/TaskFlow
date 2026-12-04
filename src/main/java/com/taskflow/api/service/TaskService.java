@@ -1,6 +1,8 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.model.Task;
+import com.taskflow.api.dto.TaskRequestDTO;
+import com.taskflow.api.dto.TaskResponseDTO;
 import com.taskflow.api.repository.TaskRepository;
 
 import java.util.List;
@@ -21,13 +23,13 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Task> getTaskById(Long id) {
-        return taskRepository.findById(id);
+    public Optional<TaskResponseDTO> getTaskById(Long id) {
+        return taskRepository.findById(id).map(TaskResponseDTO::fromEntity);
     }
 
     @Transactional(readOnly = true)
-    public List<Task> getAllTasks(Boolean completed, String title) {
-        return filterTasks(completed, title);
+    public List<TaskResponseDTO> getAllTasks(Boolean completed, String title) {
+        return filterTasks(completed, title).stream().map(TaskResponseDTO::fromEntity).toList();
     }
 
     private List<Task> filterTasks(Boolean completed, String title) {
@@ -42,16 +44,16 @@ public class TaskService {
     }
 
     @Transactional
-    public Task createTask(String title, String description) {
-        return taskRepository.save(new Task(title, description));
+    public TaskResponseDTO createTask(TaskRequestDTO request) {
+        return TaskResponseDTO.fromEntity(taskRepository.save(new Task(request.title(), request.description())));
     }
 
     @Transactional
-    public Optional<Task> updateTask(Long id, String title, String description) {
+    public Optional<TaskResponseDTO> updateTask(Long id, TaskRequestDTO request) {
         return taskRepository.findById(id).map(task -> {
-            task.setTitle(title);
-            task.setDescription(description);
-            return task;
+            task.setTitle(request.title());
+            task.setDescription(request.description());
+            return TaskResponseDTO.fromEntity(task);
         });
     }
 
@@ -61,10 +63,10 @@ public class TaskService {
     }
 
     @Transactional
-    public Optional<Task> markAsCompleted(Long id) {
+    public Optional<TaskResponseDTO> markAsCompleted(Long id) {
         return taskRepository.findById(id).map(task -> {
             task.setCompleted(true);
-            return task;
+            return TaskResponseDTO.fromEntity(task);
         });
     }
 }

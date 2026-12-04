@@ -1,7 +1,7 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.dto.TaskStatsResponse;
-import com.taskflow.api.model.Task;
+import com.taskflow.api.dto.TaskResponseDTO;
 
 import java.util.List;
 
@@ -23,9 +23,9 @@ public class TaskStatsService {
     }
 
     public TaskStatsResponse calculateStats() {
-        List<Task> tasks = taskService.getAllTasks(null, null);
+        List<TaskResponseDTO> tasks = taskService.getAllTasks(null, null);
         int total = tasks.size();
-        int completed = (int) tasks.stream().filter(Task::isCompleted).count();
+        int completed = (int) tasks.stream().filter(TaskResponseDTO::completed).count();
         int pending = total - completed;
 
         return new TaskStatsResponse(total, completed, pending, this.environment);

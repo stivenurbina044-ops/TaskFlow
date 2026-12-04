@@ -1,42 +1,68 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.model.Task;
-import jakarta.persistence.EntityManager;
+import com.taskflow.api.repository.TaskRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-
 @Service
 public class TaskService {
-    private final EntityManager entityManager;
+    private static final Sort BY_ID = Sort.by("id");
 
-    public TaskService(EntityManager entityManager) {
-        this.entityManager = entityManager;
+    private final TaskRepository taskRepository;
+
+    public TaskService(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Task> getTaskById(Long id) {
+        return taskRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
     public List<Task> getAllTasks(Boolean completed, String title) {
-        String search = title == null ? "" : title.strip().toLowerCase(Locale.ROOT);
-        return entityManager.createQuery("select task from Task task order by task.id", Task.class)
-                .getResultList().stream()
-                .filter(task -> completed == null || task.isCompleted() == completed)
-                .filter(task -> task.getTitle().toLowerCase(Locale.ROOT).contains(search))
-                .toList();
+        return filterTasks(completed, title);
+    }
+
+    private List<Task> filterTasks(Boolean completed, String title) {
+        if (title == null || title.isBlank()) {
+            return completed == null ? taskRepository.findAll(BY_ID) : taskRepository.findByCompleted(completed, BY_ID);
+        }
+
+        String search = title.strip();
+        return completed == null
+                ? taskRepository.findByTitleContainingIgnoreCase(search, BY_ID)
+                : taskRepository.findByCompletedAndTitleContainingIgnoreCase(completed, search, BY_ID);
     }
 
     @Transactional
     public Task createTask(String title, String description) {
-        Task task = new Task(title, description);
-        entityManager.persist(task);
-        return task;
+        return taskRepository.save(new Task(title, description));
+    }
+
+    @Transactional
+    public Optional<Task> updateTask(Long id, String title, String description) {
+        return taskRepository.findById(id).map(task -> {
+            task.setTitle(title);
+            task.setDescription(description);
+            return task;
+        });
+    }
+
+    @Transactional
+    public boolean deleteTask(Long id) {
+        return taskRepository.deleteByTaskId(id) > 0;
     }
 
     @Transactional
     public Optional<Task> markAsCompleted(Long id) {
-        return Optional.ofNullable(entityManager.find(Task.class, id)).map(task -> {
+        return taskRepository.findById(id).map(task -> {
             task.setCompleted(true);
             return task;
         });

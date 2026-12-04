@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.taskflow.api.dto.CategoryRequestDTO;
 import com.taskflow.api.dto.CategoryResponseDTO;
+import com.taskflow.api.dto.ErrorResponseDTO;
+import com.taskflow.api.exception.ResourceNotFoundException;
 import com.taskflow.api.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -13,6 +15,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,22 +47,30 @@ public class CategoryController {
 
     @Operation(summary = "Consultar una categoría por su identificador")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Categoría encontrada")
+            @ApiResponse(responseCode = "200", description = "Categoría encontrada"),
+            @ApiResponse(responseCode = "400", description = "El identificador debe ser numérico",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @GetMapping("/{id}")
     public ResponseEntity<CategoryResponseDTO> getCategoryById(@PathVariable Long id) {
         return categoryService.getCategoryById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la categoría con ID " + id));
     }
 
     @Operation(summary = "Crear una categoría")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Categoría creada",
                     headers = @Header(name = "Location", description = "URL de la categoría creada",
-                            schema = @Schema(type = "string", format = "uri")))
+                            schema = @Schema(type = "string", format = "uri"))),
+            @ApiResponse(responseCode = "400", description = "El cuerpo de la solicitud es inválido",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "409", description = "Ya existe una categoría con ese nombre",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @PostMapping
-    public ResponseEntity<CategoryResponseDTO> createCategory(@RequestBody CategoryRequestDTO request) {
+    public ResponseEntity<CategoryResponseDTO> createCategory(@Valid @RequestBody CategoryRequestDTO request) {
         CategoryResponseDTO created = categoryService.createCategory(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .pathSegment("{id}")
@@ -70,12 +81,16 @@ public class CategoryController {
 
     @Operation(summary = "Eliminar una categoría por su identificador")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Categoría eliminada", content = @Content)
+            @ApiResponse(responseCode = "204", description = "Categoría eliminada", content = @Content),
+            @ApiResponse(responseCode = "400", description = "El identificador debe ser numérico",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))),
+            @ApiResponse(responseCode = "404", description = "Categoría no encontrada",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class)))
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
         if (!categoryService.deleteCategory(id)) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("No se encontró la categoría con ID " + id);
         }
         return ResponseEntity.noContent().build();
     }

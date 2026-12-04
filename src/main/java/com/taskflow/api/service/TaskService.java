@@ -1,25 +1,33 @@
 package com.taskflow.api.service;
 
-import com.taskflow.api.model.Task;
 import com.taskflow.api.dto.TaskRequestDTO;
 import com.taskflow.api.dto.TaskResponseDTO;
+import com.taskflow.api.exception.TaskLimitReachedException;
+import com.taskflow.api.model.Task;
 import com.taskflow.api.repository.TaskRepository;
 
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class TaskService {
     private static final Sort BY_ID = Sort.by("id");
 
+    private final TransactionTemplate transactions;
     private final TaskRepository taskRepository;
+    private final int maxTasks;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, TransactionTemplate transactions,
+                       @Value("${taskflow.max-tasks}") int maxTasks) {
+        this.transactions = transactions;
         this.taskRepository = taskRepository;
+        this.maxTasks = maxTasks;
     }
 
     @Transactional(readOnly = true)
@@ -29,7 +37,9 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public List<TaskResponseDTO> getAllTasks(Boolean completed, String title) {
-        return filterTasks(completed, title).stream().map(TaskResponseDTO::fromEntity).toList();
+        return filterTasks(completed, title).stream()
+                .map(TaskResponseDTO::fromEntity)
+                .toList();
     }
 
     private List<Task> filterTasks(Boolean completed, String title) {
@@ -43,15 +53,22 @@ public class TaskService {
                 : taskRepository.findByCompletedAndTitleContainingIgnoreCase(completed, search, BY_ID);
     }
 
-    @Transactional
-    public TaskResponseDTO createTask(TaskRequestDTO request) {
-        return TaskResponseDTO.fromEntity(taskRepository.save(new Task(request.title(), request.description())));
+    public synchronized TaskResponseDTO createTask(TaskRequestDTO request) {
+        // Commit before releasing the lock so the next request sees the updated count.
+        return transactions.execute(status -> {
+            if (taskRepository.count() >= maxTasks) {
+                throw new TaskLimitReachedException("Se ha alcanzado el límite de tareas en el sistema.");
+            }
+
+            Task task = new Task(request.title().strip(), request.description());
+            return TaskResponseDTO.fromEntity(taskRepository.save(task));
+        });
     }
 
     @Transactional
     public Optional<TaskResponseDTO> updateTask(Long id, TaskRequestDTO request) {
         return taskRepository.findById(id).map(task -> {
-            task.setTitle(request.title());
+            task.setTitle(request.title().strip());
             task.setDescription(request.description());
             return TaskResponseDTO.fromEntity(task);
         });

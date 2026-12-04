@@ -5,9 +5,11 @@ import java.util.List;
 
 import com.taskflow.api.dto.TaskRequestDTO;
 import com.taskflow.api.dto.TaskResponseDTO;
+import com.taskflow.api.exception.ResourceNotFoundException;
 import com.taskflow.api.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,12 +48,12 @@ public class TaskController {
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long id) {
         return taskService.getTaskById(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la tarea con ID " + id));
     }
 
     @Operation(summary = "Crear una tarea")
     @PostMapping
-    public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO request) {
+    public ResponseEntity<TaskResponseDTO> createTask(@Valid @RequestBody TaskRequestDTO request) {
         TaskResponseDTO created = taskService.createTask(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .pathSegment("{id}")
@@ -61,21 +63,21 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TaskResponseDTO> updateTask(@PathVariable Long id, @RequestBody TaskRequestDTO request) {
+    public ResponseEntity<TaskResponseDTO> updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequestDTO request) {
         return taskService.updateTask(id, request).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la tarea con ID " + id));
     }
 
     @PatchMapping("/{id}/complete")
     public ResponseEntity<TaskResponseDTO> markAsCompleted(@PathVariable Long id) {
         return taskService.markAsCompleted(id).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la tarea con ID " + id));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         if (!taskService.deleteTask(id)) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException("No se encontró la tarea con ID " + id);
         }
         return ResponseEntity.noContent().build();
     }

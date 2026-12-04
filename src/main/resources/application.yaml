@@ -3,8 +3,19 @@ server:
 spring:
     application:
         name: TaskFlow API
+    datasource:
+        url: jdbc:h2:mem:taskflowdb
+        username: sa
+        password:
+    h2:
+        console:
+            enabled: true
+            path: /h2-console
+    jpa:
+        defer-datasource-initialization: true
+        hibernate:
+            ddl-auto: update
+        show-sql: true
 taskflow:
     environment: Desarrollo Local
-    max-tasks: 50
-    stats:
-        enabled: true
+    max-tasks: 100

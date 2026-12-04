@@ -15,12 +15,12 @@ public class HealthCheckController {
     public Map<String, Object> checkHealth() {
         return Map.of(
                 "status", "UP",
-                "service", "Taskflow API",
+                "service", "TaskFlow API",
                 "timestamp", LocalDateTime.now()
         );
     }
     @GetMapping("/Mensaje")
     public String verMensaje(){
-        return "Que miras bobo";
+        return "TaskFlow API está en funcionamiento.";
     }
 }

@@ -13,7 +13,7 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI taskFlowOpenApi() {
         return new OpenAPI().info(new Info()
-                .title("TaskFlow API by Stiven")
+                .title("TaskFlow API")
                 .version("V 1.0")
                 .description("API REST para gestionar tareas y categorías."))
                 .components(new Components().addSecuritySchemes("bearerAuth", new SecurityScheme()

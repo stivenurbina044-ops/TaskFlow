@@ -1,0 +1,19 @@
+server:
+    port: ${PORT:8081}
+    forward-headers-strategy: framework
+
+spring:
+    datasource:
+        url: ${SPRING_DB_URL}
+        username: ${SPRING_DB_USER}
+        password: ${SPRING_DB_PASSWORD}
+    jpa:
+        show-sql: false
+
+taskflow:
+    security:
+        jwt:
+            secret: ${TASKFLOW_JWT_SECRET}
+        cors:
+            allowed-origins:
+                - "${TASKFLOW_FRONTEND_ORIGIN:http://localhost:3000}"

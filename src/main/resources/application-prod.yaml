@@ -7,7 +7,9 @@ spring:
         url: ${SPRING_DB_URL}
         username: ${SPRING_DB_USER}
         password: ${SPRING_DB_PASSWORD}
+        driver-class-name: org.mariadb.jdbc.Driver
     jpa:
+        database-platform: org.hibernate.dialect.MariaDBDialect
         show-sql: false
 
 taskflow:

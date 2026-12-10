@@ -6,6 +6,17 @@ API REST de gestión de tareas y categorías, con estadísticas y autenticación
 
 Prueba la API pública en [Swagger UI de TaskFlow](https://taskflow-mw5u.onrender.com/swagger-ui.html). La API usa MariaDB en Layerbase.
 
+### Cuentas de prueba
+
+| Usuario | Rol |
+| --- | --- |
+| `MariaDB` | `USER` |
+| `Yeison` | `USER` |
+| `Fray` | `ADMIN` |
+| `Fabio` | `DEVELOPER` |
+
+Usa `POST /api/v1/auth/login` en Swagger para iniciar sesión. Las contraseñas se entregan al evaluador por un canal privado.
+
 ## Ejecución local
 
 El proyecto requiere Java 17 y MySQL. La configuración predeterminada usa el puerto HTTP `8081` y una base de datos MySQL local llamada `taskflowdb`.

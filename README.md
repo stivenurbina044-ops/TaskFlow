@@ -12,7 +12,7 @@ Prueba la API pública en [Swagger UI de TaskFlow](https://taskflow-mw5u.onrende
 | --- | --- | --- |
 | `MariaDB` | `Maria123` | `USER` |
 | `Yeison` | `Yeison123` | `USER` |
-| `Fray` | `FRayden2006` | `ADMIN` |
+| `Fray` | `Frayden2006` | `ADMIN` |
 | `Fabio` | `Fabio12345` | `DEVELOPER` |
 
 Usa `POST /api/v1/auth/login` en Swagger para iniciar sesión con una de estas cuentas de prueba.

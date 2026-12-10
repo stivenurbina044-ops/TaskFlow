@@ -2,6 +2,10 @@
 
 API REST de gestión de tareas y categorías, con estadísticas y autenticación mediante JWT.
 
+## Despliegue en Render
+
+Prueba la API pública en [Swagger UI de TaskFlow](https://taskflow-mw5u.onrender.com/swagger-ui.html). La API usa MariaDB en Layerbase.
+
 ## Ejecución local
 
 El proyecto requiere Java 17 y MySQL. La configuración predeterminada usa el puerto HTTP `8081` y una base de datos MySQL local llamada `taskflowdb`.
